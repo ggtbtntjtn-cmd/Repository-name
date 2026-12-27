@@ -27,8 +27,16 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Restore keystore
+        run: |
+          mkdir -p ~/.android
+          echo "${{ secrets.DEBUG_KEYSTORE_BASE64 }}" | base64 -d > ~/.android/debug.keystore
       - name: Build APK
         run: gradle assembleDebug
+      - name: Check signature
+        run: |
+          keytool -printcert -jarfile app/build/outputs/apk/debug/app-debug.apk | grep SHA1
+          keytool -printcert -jarfile app/build/outputs/apk/debug/app-debug.apk | grep -q "9C:6E:75:36:BC:A4:14:86"
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
