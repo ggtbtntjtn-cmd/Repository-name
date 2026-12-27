@@ -1,0 +1,35 @@
+name: Build Bayan Quran APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: تحميل ملفات المشروع
+        uses: actions/checkout@v4
+
+      - name: إعداد Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: إعداد Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: بناء التطبيق
+        run: |
+          cd BayanQuranAndroid
+          gradle assembleDebug
+
+      - name: حفظ ملف APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BayanQuran-APK
+          path: BayanQuranAndroid/app/build/outputs/apk/debug/*.apk
