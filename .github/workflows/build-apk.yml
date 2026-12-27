@@ -1,3 +1,4 @@
+
 name: Build Bayan Quran APK
 
 on:
@@ -22,6 +23,31 @@ jobs:
             exit 1
           fi
           unzip -q "$ZIP_FILE" -d .
+
+      - name: إصلاح توافق Java و Kotlin
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("BayanQuranAndroid/app/build.gradle")
+          s = p.read_text()
+          addition = """
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+
+              kotlinOptions {
+                  jvmTarget = '17'
+              }
+          """
+          if "kotlinOptions" not in s:
+              pos = s.rfind("\n}")
+              if pos == -1:
+                  raise SystemExit("تعذر العثور على نهاية إعدادات Android")
+              s = s[:pos] + "\n" + addition + s[pos:]
+              p.write_text(s)
+          print(p.read_text())
+          PY
 
       - name: إعداد Java
         uses: actions/setup-java@v4
