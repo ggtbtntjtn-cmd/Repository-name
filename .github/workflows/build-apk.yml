@@ -28,9 +28,17 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
+
           p = Path("BayanQuranAndroid/app/build.gradle")
           s = p.read_text()
-          addition = """
+
+          if "compileOptions" not in s:
+              marker = "    }\n}\n"
+              if marker not in s:
+                  raise SystemExit("لم يتم العثور على نهاية قسم android")
+
+              addition = """
+          
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
                   targetCompatibility JavaVersion.VERSION_17
@@ -40,13 +48,11 @@ jobs:
                   jvmTarget = '17'
               }
           """
-          if "kotlinOptions" not in s:
-              pos = s.rfind("\n}")
-              if pos == -1:
-                  raise SystemExit("تعذر العثور على نهاية إعدادات Android")
-              s = s[:pos] + "\n" + addition + s[pos:]
+
+              s = s.replace(marker, "    }\n" + addition + "}\n", 1)
               p.write_text(s)
-          print(p.read_text())
+
+          print(s)
           PY
 
       - name: إعداد Java
