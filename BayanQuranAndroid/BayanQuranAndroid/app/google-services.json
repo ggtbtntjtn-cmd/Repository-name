@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "878621308986",
+    "project_id": "bayan-quran-e342a",
+    "storage_bucket": "bayan-quran-e342a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:878621308986:android:9ca803dbac17e3a4421d03",
+        "android_client_info": {
+          "package_name": "com.bayanquran.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "878621308986-l0taj303emus3sja1v6k3a6p6al3f7k4.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.bayanquran.app",
+            "certificate_hash": "83db120eb76248e2ca66639800b923d56edbcfe9"
+          }
+        },
+        {
+          "client_id": "878621308986-qo1v444eho5rue64l36mn0geci4qr9km.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCGV_Osei-SYdCHPUPdljC9E8SuoMV56-o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "878621308986-qo1v444eho5rue64l36mn0geci4qr9km.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
