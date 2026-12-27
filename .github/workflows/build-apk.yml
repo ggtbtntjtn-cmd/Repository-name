@@ -14,14 +14,25 @@ jobs:
       - name: تحميل ملفات المشروع
         uses: actions/checkout@v4
 
+      - name: فك ضغط المشروع
+        run: |
+          ZIP_FILE=$(find . -maxdepth 1 -name '*.zip' -print -quit)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "لم يتم العثور على ملف ZIP"
+            exit 1
+          fi
+          unzip -q "$ZIP_FILE" -d .
+
       - name: إعداد Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: إعداد Android SDK
-        uses: android-actions/setup-android@v3
+      - name: إعداد Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
       - name: بناء التطبيق
         run: |
