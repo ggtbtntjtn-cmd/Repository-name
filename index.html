@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://js.puter.com/v2/"></script>
+
 <style>
 :root{--bg:#090807;--bg2:#15120e;--panel:rgba(30,25,18,.86);--panel2:#211b13;--gold:#e2c27e;--gold2:#a98242;--text:#f4ead8;--muted:#c0b39a;--line:rgba(226,194,126,.24);--shadow:0 18px 55px #0009;--radius:24px}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}button:focus{outline:none}button:active{outline:none}button,input,textarea{ -webkit-tap-highlight-color:transparent }
@@ -432,7 +432,7 @@ body.light .bottom-nav{background:rgba(247,240,226,.97)!important;border-top-col
    <div class="chat-hints"><button class="pill hint">ما معنى التدبر في القرآن؟</button><button class="pill hint">اشرح لي الذكاء الاصطناعي ببساطة</button><button class="pill hint">كيف أتعلم الإنجليزية؟</button></div>
    <div class="chat-compose"><textarea class="field" id="chatInput" rows="1" placeholder="اكتب سؤالك هنا..."></textarea><button class="send" id="sendChat" aria-label="إرسال"><i class="fa-solid fa-paper-plane"></i></button></div>
   </div>
-  <p style="font-size:10px;color:var(--muted);line-height:1.9;margin:10px 4px">تنبيه: المساعد خدمة خارجية عبر Puter. قد تظهر نافذة تسجيل دخول، وقد تختلف حدود الاستخدام المجاني حسب حساب الخدمة وسياساتها. لا تعتمد على الذكاء الاصطناعي وحده في الفتاوى أو القرارات الطبية والقانونية.</p>
+  <p style="font-size:10px;color:var(--muted);line-height:1.9;margin:10px 4px">تنبيه: المساعد يعمل بخدمة Gemini من Google، فلا تكتب معلومات خاصة. لا تعتمد على الذكاء الاصطناعي وحده في الفتاوى أو القرارات الطبية والقانونية.</p>
  </section>
 
  <section class="page" id="devPage">
@@ -1179,7 +1179,7 @@ $('#resetCounts').addEventListener('click', () => {
 });
 
 /* =========================================================
-   13) المساعد جمال (Puter AI)
+   13) المساعد جمال (Gemini)
    ========================================================= */
 const chatLog = $('#chatLog');
 const chatInput = $('#chatInput');
@@ -1197,25 +1197,29 @@ function addBubble(text, who){
 
 async function askAI(prompt){
   addBubble(prompt, 'user');
-  chatHistory.push({role:'user', content:prompt});
+  chatHistory.push({role:'user', parts:[{text:prompt}]});
   const thinking = addBubble('جارٍ التفكير...', 'note');
   try {
-    if (!window.puter?.ai?.chat) throw new Error('Puter غير متاح');
-    // لا يبقى عالقاً: مهلة 90 ثانية
-    const limit = p => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('انتهت المهلة، لم يكتمل تسجيل الدخول أو الرد')), 90000))]);
-    if (puter.auth && !puter.auth.isSignedIn()) await limit(puter.auth.signIn({attempt_temp_user_creation: true}));
-    const resp = await limit(puter.ai.chat([
-      {role:'system', content:'أنت مساعد عربي معرفي اسمك جمال. أجب بالعربية الفصحى المبسّطة. في المسائل الدينية اذكر المصدر ونبّه عند الخلاف. لا تُفتِ في مسائل طبية أو قانونية.'},
-      ...chatHistory
-    ]));
-    const text = typeof resp === 'string' ? resp : (resp.message?.content || resp.text || 'عذراً، لم أفهم.');
+    const user = firebase.auth().currentUser;
+    if (!user) throw new Error('سجّل الدخول أولاً لاستخدام المساعد');
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), 60000);
+    const res = await fetch('https://noisy-sea-7b3f.ggtbtntjtn.workers.dev', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json', 'Authorization':'Bearer ' + await user.getIdToken()},
+      body: JSON.stringify({contents: chatHistory.slice(-9)}),
+      signal: stop.signal
+    });
+    clearTimeout(timer);
+    const data = await res.json();
+    if (!res.ok || !data.text) throw new Error(data.error || 'لم يصل رد');
     thinking.remove();
-    addBubble(text, 'bot');
-    chatHistory.push({role:'assistant', content:text});
+    addBubble(data.text, 'bot');
+    chatHistory.push({role:'model', parts:[{text:data.text}]});
   } catch(e) {
+    chatHistory.pop();
     thinking.remove();
-    addBubble('تعذر الاتصال بالمساعد حالياً. تحقق من الإنترنت وحاول مرة أخرى.\n' + (e?.error?.message || e?.message || e?.msg || ''), 'bot');
-    console.error(e);
+    addBubble('تعذر الاتصال بالمساعد حالياً. حاول مرة أخرى.\n' + (e.message || ''), 'bot');
   }
 }
 sendChat.addEventListener('click', () => {
@@ -1573,7 +1577,7 @@ if (auth) {
 <script>
 /* شاشة التحديث: ارفع PAGE_VERSION مع version.json عند كل ميزة جديدة */
 (function(){
-  var PAGE_VERSION = 1;
+  var PAGE_VERSION = 2;
   fetch('https://raw.githubusercontent.com/ggtbtntjtn-cmd/Repository-name/main/version.json?t=' + Date.now(), {cache:'no-store'})
   .then(function(r){ return r.json(); })
   .then(function(v){
