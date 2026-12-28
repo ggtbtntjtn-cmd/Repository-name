@@ -19,7 +19,7 @@ jobs:
           import json, os
           from google.oauth2 import service_account
           from google.auth.transport.requests import AuthorizedSession
-          info = json.loads(os.environ["SA"])
+          info = json.JSONDecoder().raw_decode(os.environ["SA"].strip())[0]
           creds = service_account.Credentials.from_service_account_info(
               info, scopes=["https://www.googleapis.com/auth/firebase.messaging"])
           text = json.load(open("version.json", encoding="utf-8")).get("message", "")
