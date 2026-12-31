@@ -1595,7 +1595,7 @@ if (auth) {
 <script>
 /* شاشة التحديث: ارفع PAGE_VERSION مع version.json عند كل ميزة جديدة */
 (function(){
-  var PAGE_VERSION = 3;
+  var PAGE_VERSION = 4;
   fetch('https://raw.githubusercontent.com/ggtbtntjtn-cmd/Repository-name/main/version.json?t=' + Date.now(), {cache:'no-store'})
   .then(function(r){ return r.json(); })
   .then(function(v){
@@ -1628,6 +1628,19 @@ if (auth) {
     setTimeout(function(){ refresh(); b.textContent = 'تحديث موقعي'; }, 6000);
   });
   refresh();
+})();
+</script>
+<script>
+/* دعوة أصحاب النسخ القديمة (بلا أذان) لتحديث التطبيق */
+(function(){
+  if (location.hostname !== 'appassets.androidplatform.net' || window.AdhanBridge) return;
+  var box = document.createElement('div');
+  box.dir = 'rtl';
+  box.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:24px';
+  box.innerHTML = '<div style="background:#17120A;border:1px solid #C9A35A;border-radius:28px;padding:28px 24px 14px;max-width:340px;width:100%;text-align:center"><div style="font-size:23px;font-weight:bold;color:#E2C27D">تحديث جديد</div><p style="color:#F3E3BD;margin:10px 0">يوجد تحديث لبرنامج بيان القرآن</p><p style="color:#B8A887;margin:0 0 22px;font-size:14px">نزّل النسخة الجديدة وثبّتها فوق الحالية</p><button id="apk-now" style="width:100%;padding:14px;border:0;border-radius:16px;background:#E2C27D;color:#17120A;font-size:17px;font-weight:bold">تحديث الآن</button><button id="apk-later" style="width:100%;padding:12px;background:none;border:0;color:#B8A887;font-size:15px">لاحقاً</button></div>';
+  document.body.appendChild(box);
+  box.querySelector('#apk-now').onclick = function(){ location.href = 'https://github.com/ggtbtntjtn-cmd/Repository-name/releases/latest/download/BayanQuran.apk'; };
+  box.querySelector('#apk-later').onclick = function(){ box.remove(); };
 })();
 </script>
 </body>
