@@ -490,7 +490,13 @@ body.light .hero .ghost { color:#f6e7c1!important;border-color:#e2c27e!important
    <strong style="color:var(--gold)">الإعدادات</strong>
    <button class="icon-btn" id="closeSettings"><i class="fa-solid fa-xmark"></i></button>
   </div>
-  <section aria-label="حسابي">
+  <section id="adhanSection" aria-label="الأذان" hidden>
+    <h2>الأذان</h2>
+    <label style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0"><span>تشغيل الأذان</span><input type="checkbox" id="adhanToggle" style="width:24px;height:24px"></label>
+    <p id="adhanTimes" style="white-space:pre-line;line-height:2;margin:0 0 12px"></p>
+    <button type="button" id="adhanRefresh" style="width:100%;padding:12px;border-radius:12px;border:1px solid #c9a35a;background:transparent;color:inherit;font-size:15px">تحديث موقعي</button>
+   </section>
+   <section aria-label="حسابي">
    <h2 id="accountSectionTitle">حسابي</h2>
    <div class="account-card">
     <img id="accountPhoto" class="account-avatar" alt="صورة الحساب" hidden>
@@ -1604,6 +1610,24 @@ if (auth) {
     box.querySelector('#upd-later').onclick = function(){ box.remove(); };
   })
   .catch(function(){});
+})();
+</script>
+<script>
+(function(){
+  if (!window.AdhanBridge) return;
+  var box = document.getElementById('adhanToggle');
+  function refresh(){
+    box.checked = AdhanBridge.isOn();
+    document.getElementById('adhanTimes').textContent = AdhanBridge.today() || 'فعّل الموقع واسمح للتطبيق به لعرض أوقات الصلاة';
+  }
+  document.getElementById('adhanSection').hidden = false;
+  box.addEventListener('change', function(){ AdhanBridge.set(box.checked); });
+  document.getElementById('openSettings').addEventListener('click', refresh);
+  document.getElementById('adhanRefresh').addEventListener('click', function(){
+    var b = this; b.textContent = 'جارٍ تحديد الموقع…'; AdhanBridge.refresh();
+    setTimeout(function(){ refresh(); b.textContent = 'تحديث موقعي'; }, 6000);
+  });
+  refresh();
 })();
 </script>
 </body>
