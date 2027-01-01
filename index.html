@@ -1593,29 +1593,7 @@ if (auth) {
   addEventListener('resize',place); place();
 })();
 </script>
-<script>
-/* شاشة التحديث: ارفع PAGE_VERSION مع version.json عند كل ميزة جديدة */
-(function(){
-  var PAGE_VERSION = 4;
-  fetch('https://raw.githubusercontent.com/ggtbtntjtn-cmd/Repository-name/main/version.json?t=' + Date.now(), {cache:'no-store'})
-  .then(function(r){ return r.json(); })
-  .then(function(v){
-    if (!(v.version > PAGE_VERSION)) { try { localStorage.setItem('bq_seen', '1'); } catch (e) {} }
-    if (!(v.version > PAGE_VERSION)) return;
-    /* أول فتح بعد التثبيت أو مسح البيانات: الصفحة تتنزل وحدها فلا نعرض الشاشة */
-    try { if (!localStorage.getItem('bq_seen')) { localStorage.setItem('bq_seen', '1'); return; } } catch (e) {}
-    var box = document.createElement('div');
-    box.dir = 'rtl';
-    box.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:24px';
-    box.innerHTML = '<div style="background:#17120a;border:1px solid #c9a35a;border-radius:20px;padding:28px;max-width:340px;width:100%;text-align:center;color:#f3e3bd"><h2 style="margin:0 0 12px">يوجد تحديث لبرنامج بيان القرآن</h2><p id="upd-msg" style="margin:0 0 20px;line-height:1.8"></p><button id="upd-now" style="width:100%;padding:14px;border:0;border-radius:12px;background:#e2c27d;color:#17120a;font-size:17px;font-weight:bold">تحديث الآن</button><button id="upd-later" style="margin-top:12px;background:none;border:0;color:#c9b88f;font-size:15px">لاحقاً</button></div>';
-    document.body.appendChild(box);
-    box.querySelector('#upd-msg').textContent = v.message || '';
-    box.querySelector('#upd-now').onclick = function(){ this.textContent = 'جارٍ التحديث…'; setTimeout(function(){ location.reload(); }, 2500); };
-    box.querySelector('#upd-later').onclick = function(){ box.remove(); };
-  })
-  .catch(function(){});
-})();
-</script>
+
 <script>
 (function(){
   if (!window.AdhanBridge) return;
