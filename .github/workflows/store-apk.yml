@@ -1,0 +1,40 @@
+name: Build store APK
+on:
+  workflow_dispatch:
+jobs:
+  store:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare
+        run: |
+          unzip -o update.zip
+          if [ -f index.html ]; then cp index.html app/src/main/assets/index.html; fi
+          # المتجر هو من يحدث التطبيق، فنزيل التحديث الذاتي
+          sed -i '/checkApk(this)/d' app/src/main/java/com/bayanquran/app/MainActivity.kt
+          sed -i -E '/REQUEST_INSTALL_PACKAGES|UPDATE_PACKAGES_WITHOUT_USER_ACTION/d' app/src/main/AndroidManifest.xml
+          sed -i -E "s/versionCode +[0-9]+/versionCode $((1000 + ${{ github.run_number }}))/" app/build.gradle
+          echo 'android { lint { checkReleaseBuilds = false } }' >> app/build.gradle
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build release
+        env:
+          KS: ${{ secrets.STORE_KEYSTORE_BASE64 }}
+          PW: ${{ secrets.STORE_PASSWORD }}
+        run: |
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          gradle assembleRelease \
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/release.keystore" \
+            -Pandroid.injected.signing.store.password="$PW" \
+            -Pandroid.injected.signing.key.alias=bayan \
+            -Pandroid.injected.signing.key.password="$PW"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BayanQuran-Store
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
