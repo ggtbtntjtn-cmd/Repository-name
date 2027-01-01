@@ -493,6 +493,7 @@ body.light .hero .ghost { color:#f6e7c1!important;border-color:#e2c27e!important
   <section id="adhanSection" aria-label="الأذان" hidden>
     <h2>الأذان</h2>
     <label style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0"><span>تشغيل الأذان</span><input type="checkbox" id="adhanToggle" style="width:24px;height:24px"></label>
+    <button type="button" id="adhanTest" style="width:100%;padding:12px;margin:0 0 12px;border-radius:14px;border:1px solid #c9a35a;background:#17120a;color:#e2c27d;font-size:16px">تجربة الأذان بعد 15 ثانية</button>
     <p id="adhanTimes" style="white-space:pre-line;line-height:2;margin:0 0 12px"></p>
     <button type="button" id="adhanRefresh" style="width:100%;padding:12px;border-radius:12px;border:1px solid #c9a35a;background:transparent;color:inherit;font-size:15px">تحديث موقعي</button>
    </section>
@@ -1599,7 +1600,10 @@ if (auth) {
   fetch('https://raw.githubusercontent.com/ggtbtntjtn-cmd/Repository-name/main/version.json?t=' + Date.now(), {cache:'no-store'})
   .then(function(r){ return r.json(); })
   .then(function(v){
+    if (!(v.version > PAGE_VERSION)) { try { localStorage.setItem('bq_seen', '1'); } catch (e) {} }
     if (!(v.version > PAGE_VERSION)) return;
+    /* أول فتح بعد التثبيت أو مسح البيانات: الصفحة تتنزل وحدها فلا نعرض الشاشة */
+    try { if (!localStorage.getItem('bq_seen')) { localStorage.setItem('bq_seen', '1'); return; } } catch (e) {}
     var box = document.createElement('div');
     box.dir = 'rtl';
     box.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:24px';
@@ -1641,6 +1645,13 @@ if (auth) {
   document.body.appendChild(box);
   box.querySelector('#apk-now').onclick = function(){ location.href = 'https://github.com/ggtbtntjtn-cmd/Repository-name/releases/latest/download/BayanQuran.apk'; };
   box.querySelector('#apk-later').onclick = function(){ box.remove(); };
+})();
+</script>
+<script>
+(function(){
+  var b = document.getElementById('adhanTest');
+  if (!window.AdhanBridge || !AdhanBridge.test) { b.hidden = true; return; }
+  b.addEventListener('click', function(){ AdhanBridge.test(); b.textContent = 'اقفل الهاتف الآن وانتظر…'; });
 })();
 </script>
 </body>
