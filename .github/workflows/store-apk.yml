@@ -27,7 +27,10 @@ jobs:
           KS: ${{ secrets.STORE_KEYSTORE_BASE64 }}
           PW: ${{ secrets.STORE_PASSWORD }}
         run: |
-          echo "$KS" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          CLEAN=$(printf %s "$KS" | tr -cd 'A-Za-z0-9+/=')
+          if [ "${#CLEAN}" != "3424" ]; then echo "::error::السر STORE_KEYSTORE_BASE64 خاطئ: طوله ${#CLEAN} والمطلوب 3424"; exit 1; fi
+          printf %s "$CLEAN" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          PW=$(printf %s "$PW" | tr -d "[:space:]")
           gradle assembleRelease \
             -Pandroid.injected.signing.store.file="$RUNNER_TEMP/release.keystore" \
             -Pandroid.injected.signing.store.password="$PW" \
